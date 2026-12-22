@@ -1,0 +1,141 @@
+{
+  "account": "demo",
+  "theme": "gold",
+  "shotlist": {
+    "title": "一杯奶茶的成本账",
+    "vcDock": true,
+    "bedCut": true,
+    "sfx": true,
+    "headline": "20块的奶茶\n*成本4块5*",
+    "steps": [
+      "开场",
+      "原料账",
+      "谁在赚",
+      "收口"
+    ],
+    "source": "资料来源: 演示虚构数据",
+    "disclaimer": "本片数据为演示虚构, 不构成任何事实陈述",
+    "followAt": "end"
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "step": 1,
+      "narration": "一杯二十块的奶茶，原料成本只有四块五。但真正赚走差价的，不是你眼前这家奶茶店。今天这笔账，我们从一片茶叶开始算。",
+      "visual": {
+        "type": "clean",
+        "stack": [
+          [
+            "一杯二十块的奶茶"
+          ],
+          [
+            "原料成本",
+            "*只有四块五*"
+          ],
+          [
+            "赚走差价的",
+            "!不是奶茶店!"
+          ]
+        ],
+        "footage_url": [
+          "/path/to/assets/vsrc/DEMO-1.mp4",
+          "/path/to/assets/vsrc/DEMO-2.mp4",
+          "/path/to/assets/vsrc/DEMO-3.mp4",
+          "/path/to/assets/vsrc/DEMO-4.mp4",
+          "/path/to/assets/vsrc/DEMO-5.mp4",
+          "/path/to/assets/vsrc/DEMO-6.mp4"
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "step": 2,
+      "narration": "先看最贵的三样：茶叶、鲜奶、小料。一杯五百毫升的用量，加起来不到三块钱。再算上杯子、吸管和封口膜，总共四块五。",
+      "visual": {
+        "type": "chart",
+        "mode": "slice",
+        "cardTitle": "二十块里的原料钱",
+        "total": {
+          "disp": "20元",
+          "sub": "一杯售价"
+        },
+        "slice": {
+          "frac": 0.225,
+          "disp": "4.5元",
+          "sub": "原料+包材"
+        },
+        "rest": "15.5元 与原料无关",
+        "footage_url": [
+          "/path/to/assets/vsrc/DEMO-1.mp4",
+          "/path/to/assets/vsrc/DEMO-2.mp4"
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "step": 2,
+      "narration": "也就是说，你付的二十块里，有十五块五和原料无关。",
+      "visual": {
+        "type": "clean",
+        "footage_url": [
+          "/path/to/assets/vsrc/DEMO-1.mp4",
+          "/path/to/assets/vsrc/DEMO-2.mp4",
+          "/path/to/assets/vsrc/DEMO-3.mp4",
+          "/path/to/assets/vsrc/DEMO-4.mp4",
+          "/path/to/assets/vsrc/DEMO-5.mp4"
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "step": 3,
+      "narration": "房租拿走四块，人工拿走三块，外卖平台抽走两块八。剩下的五块七，还要扣掉设备折旧和损耗。单店老板真正落袋的，常常不到两块钱。",
+      "visual": {
+        "type": "clean",
+        "footage_url": [
+          "/path/to/assets/vsrc/DEMO-1.mp4",
+          "/path/to/assets/vsrc/DEMO-2.mp4",
+          "/path/to/assets/vsrc/DEMO-3.mp4",
+          "/path/to/assets/vsrc/DEMO-4.mp4",
+          "/path/to/assets/vsrc/DEMO-5.mp4"
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "step": 3,
+      "narration": "而给一千家门店供货的原料公司，毛利率能做到百分之三十八。",
+      "visual": {
+        "type": "keyword",
+        "heading": "落袋\n*不到两块*",
+        "en": "THE REAL MARGIN",
+        "footage_url": [
+          "/path/to/assets/vsrc/DEMO-1.mp4",
+          "/path/to/assets/vsrc/DEMO-2.mp4",
+          "/path/to/assets/vsrc/DEMO-3.mp4",
+          "/path/to/assets/vsrc/DEMO-4.mp4",
+          "/path/to/assets/vsrc/DEMO-5.mp4"
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "step": 4,
+      "narration": "这就是消费品行业的老规律：门店赚吆喝，供应链赚钱。你最常买哪个价位的奶茶，评论区扣个数字，我把三家供应链公司的名单放在置顶评论。",
+      "visual": {
+        "type": "clean",
+        "footage_url": [
+          "/path/to/assets/vsrc/DEMO-1.mp4",
+          "/path/to/assets/vsrc/DEMO-2.mp4",
+          "/path/to/assets/vsrc/DEMO-3.mp4",
+          "/path/to/assets/vsrc/DEMO-4.mp4",
+          "/path/to/assets/vsrc/DEMO-5.mp4"
+        ]
+      }
+    }
+  ],
+  "publish": {
+    "short_title": "奶茶成本账(演示)",
+    "description": "演示项目, 数据虚构。"
+  }
+}

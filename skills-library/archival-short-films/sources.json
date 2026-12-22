@@ -1,0 +1,640 @@
+{
+ "version": 2,
+ "updated": "2026-12-14",
+ "schema": {
+  "id": "short id used by --sources",
+  "media_types": "video|image|audio",
+  "search_url": "template; {q} query, {n} rows, {key} API key",
+  "license_filter": "how to restrict to reusable media",
+  "media_url": "how to get the downloadable file",
+  "key_env": "env var holding the key (null = no key)",
+  "key_required": "true = skipped without key; false = optional (fallback used)",
+  "fallback": "what to use with no key",
+  "attribution": "credit requirement",
+  "enabled": "false = only runs when named in --sources",
+  "verified": "last live check"
+ },
+ "sources": [
+  {
+   "id": "pfa",
+   "name": "publicfootagearchive.com (NARA films, shot-level)",
+   "media_types": [
+    "video"
+   ],
+   "base_url": "https://publicfootagearchive.com",
+   "search_url": "https://publicfootagearchive.com/api/search?in={collection}&q={q}",
+   "license_filter": "none needed (all US gov film); collections: spies, stock-shots, iron-curtain",
+   "media_url": "https://publicfootagearchive.com/media/{id}.mp4 (576x428 shot preview); page /search/?shot={id}",
+   "key_env": null,
+   "rate_limit": "be polite (~1 req/s)",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download",
+   "notes": "JSON shots have from/length seconds and levels [t,e] grade hint"
+  },
+  {
+   "id": "ia",
+   "name": "Internet Archive",
+   "media_types": [
+    "video",
+    "audio",
+    "image"
+   ],
+   "base_url": "https://archive.org",
+   "search_url": "https://archive.org/advancedsearch.php?q=({q})+AND+mediatype:movies+AND+(licenseurl:*publicdomain*+OR+licenseurl:*zero*+OR+collection:(prelinger+OR+nasa+OR+FedFlix))&fl[]=identifier&fl[]=title&fl[]=licenseurl&rows={n}&output=json",
+   "license_filter": "licenseurl:*publicdomain* OR *zero*, or PD collections (prelinger, nasa, FedFlix); exclude identifier:78_*",
+   "media_url": "GET /metadata/{identifier} -> files[] -> https://archive.org/download/{identifier}/{file}",
+   "key_env": null,
+   "rate_limit": "generous; avoid parallel bursts >10",
+   "fallback": "-",
+   "attribution": "PD: none. Some items are CC BY - read licenseurl",
+   "verified": "2026-12-14 live search + download",
+   "notes": "licenseurl often missing; image items are low-res"
+  },
+  {
+   "id": "ia_military_bands",
+   "name": "US military band recordings (Internet Archive)",
+   "media_types": [
+    "audio"
+   ],
+   "base_url": "https://archive.org",
+   "search_url": "advancedsearch.php?q=({q})+AND+mediatype:audio+AND+creator:(\"united states navy band\"+OR+\"us army band\"+OR+\"united states marine band\"+OR+\"air force band\")+AND+-identifier:78_*",
+   "license_filter": "US gov work (PD in the US); exclude 78rpm transfers (identifier:78_*, collection:78rpm)",
+   "media_url": "as ia (mp3 in files[])",
+   "key_env": null,
+   "rate_limit": "as ia",
+   "fallback": "-",
+   "attribution": "credit the band as courtesy",
+   "verified": "2026-12-14 live search + download",
+   "notes": "clean modern recordings; many 78rpm copies exist - always run noise_check",
+   "handler": "ia_military_bands"
+  },
+  {
+   "id": "musopen",
+   "name": "Musopen Collection (Internet Archive)",
+   "media_types": [
+    "audio"
+   ],
+   "base_url": "https://archive.org/details/musopen",
+   "search_url": "advancedsearch.php?q=({q})+AND+collection:musopen+AND+mediatype:audio",
+   "license_filter": "Public Domain Mark (performances + compositions)",
+   "media_url": "as ia",
+   "key_env": null,
+   "rate_limit": "as ia",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "nasa",
+   "name": "NASA Image and Video Library",
+   "media_types": [
+    "video",
+    "audio",
+    "image"
+   ],
+   "base_url": "https://images-api.nasa.gov",
+   "search_url": "https://images-api.nasa.gov/search?q={q}&media_type=video&page_size={n}",
+   "license_filter": "none (NASA media generally PD; no endorsement/likeness use)",
+   "media_url": "GET /asset/{nasa_id} -> pick ~medium.mp4 / ~large.jpg / ~128k.mp3; force https, encode spaces",
+   "key_env": null,
+   "rate_limit": "generous",
+   "fallback": "-",
+   "attribution": "credit NASA as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "svs",
+   "name": "NASA Scientific Visualization Studio",
+   "media_types": [
+    "video",
+    "image"
+   ],
+   "base_url": "https://svs.gsfc.nasa.gov",
+   "search_url": "https://svs.gsfc.nasa.gov/api/search/?search={q}&limit={n}",
+   "license_filter": "none (public domain)",
+   "media_url": "GET /api/{id} -> main_video.url (1080p mp4) / main_image.url / media_groups[].items[].instance",
+   "key_env": null,
+   "rate_limit": "generous",
+   "fallback": "-",
+   "attribution": "credit 'NASA's Scientific Visualization Studio' requested",
+   "verified": "2026-12-14 live search + download",
+   "notes": "stunning 1080p/4K earth, moon, sun visualizations"
+  },
+  {
+   "id": "loc",
+   "name": "Library of Congress",
+   "media_types": [
+    "video",
+    "audio",
+    "image"
+   ],
+   "base_url": "https://www.loc.gov",
+   "search_url": "https://www.loc.gov/search/?q={q}&fa=online-format:video&fo=json&c={n}",
+   "license_filter": "read item.rights_advisory per item",
+   "media_url": "GET {item}/?fo=json -> resources[].files[][] (mimetype,url)",
+   "key_env": null,
+   "rate_limit": "~20 req/10s; item JSON is slow (10-60 s)",
+   "fallback": "-",
+   "attribution": "per item",
+   "verified": "2026-12-14 live search + download",
+   "notes": "National Jukebox audio = 78rpm shellac: never as music"
+  },
+  {
+   "id": "europeana",
+   "name": "Europeana",
+   "media_types": [
+    "video",
+    "audio",
+    "image"
+   ],
+   "base_url": "https://api.europeana.eu",
+   "search_url": "https://api.europeana.eu/record/v2/search.json?wskey={key}&query={q}&qf=TYPE:VIDEO&reusability=open&rows={n}&profile=standard",
+   "license_filter": "reusability=open; then read rights[0] (PDM/CC0 best; CC BY needs credit)",
+   "media_url": "edmIsShownBy[0] (download whole file)",
+   "key_env": "EUROPEANA_KEY",
+   "key_required": false,
+   "key_url": "https://pro.europeana.eu/page/get-api",
+   "rate_limit": "demo key api2demo is shared/limited",
+   "fallback": "api2demo demo key",
+   "attribution": "required for CC BY items",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "commons",
+   "name": "Wikimedia Commons",
+   "media_types": [
+    "video",
+    "audio",
+    "image"
+   ],
+   "base_url": "https://commons.wikimedia.org/w/api.php",
+   "search_url": "api.php?action=query&generator=search&gsrsearch=filetype:video+{q}&gsrnamespace=6&prop=imageinfo&iiprop=url|mime|size|extmetadata&format=json",
+   "license_filter": "extmetadata.LicenseShortName (PD/CC0 or CC BY/BY-SA with credit)",
+   "media_url": "imageinfo[0].url",
+   "key_env": null,
+   "rate_limit": "HTTP 200 + cirrussearch-too-busy-error happens: retry with backoff",
+   "fallback": "-",
+   "attribution": "required for CC BY/BY-SA (author + license)",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "openverse_images",
+   "name": "Openverse images (Flickr, Wikimedia, museums aggregated)",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.openverse.org",
+   "search_url": "https://api.openverse.org/v1/images/?q={q}&license=cc0,pdm,by,by-sa&page_size={n}",
+   "license_filter": "license=cc0,pdm (add by,by-sa if you will credit)",
+   "media_url": "results[].url (full image); foreign_landing_url = page",
+   "key_env": null,
+   "rate_limit": "anonymous ~100/day & 5/hr bursts per IP (HTTP 429 'throttled'); register for more",
+   "fallback": "-",
+   "attribution": "results[].attribution is a ready-made credit line for CC BY",
+   "verified": "2026-12-14 live search + download",
+   "handler": "openverse_images",
+   "notes": "also the no-key route to Flickr Commons (provider=flickr, license pdm)"
+  },
+  {
+   "id": "openverse_audio",
+   "name": "Openverse audio (Freesound, Jamendo, Wikimedia audio)",
+   "media_types": [
+    "audio"
+   ],
+   "base_url": "https://api.openverse.org",
+   "search_url": "https://api.openverse.org/v1/audio/?q={q}&license=cc0,pdm,by,by-sa&page_size={n}",
+   "license_filter": "as openverse_images",
+   "media_url": "results[].url (mp3/wav)",
+   "key_env": null,
+   "rate_limit": "as openverse_images",
+   "fallback": "-",
+   "attribution": "results[].attribution",
+   "verified": "2026-12-14 live search + download",
+   "handler": "openverse_audio",
+   "notes": "no-key route to Freesound + Jamendo music"
+  },
+  {
+   "id": "ccmixter",
+   "name": "ccMixter",
+   "media_types": [
+    "audio"
+   ],
+   "base_url": "https://ccmixter.org",
+   "search_url": "https://ccmixter.org/api/query?search={q}&search_type=any&f=json&limit={n}",
+   "license_filter": "drop NC licenses (license_url contains -nc); most tracks are CC BY",
+   "media_url": "files[].download_url (.mp3)",
+   "key_env": null,
+   "rate_limit": "modest",
+   "fallback": "-",
+   "attribution": "required (CC BY): title, artist, license",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "smithsonian",
+   "name": "Smithsonian Open Access (incl. Archives of American Art via SI_UNIT=AAA)",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.si.edu/openaccess/api/v1.0",
+   "search_url": "https://api.si.edu/openaccess/api/v1.0/search?api_key={key}&q={q}+AND+online_media_type:Images+AND+media_usage:CC0&rows={n}",
+   "license_filter": "media_usage:CC0",
+   "media_url": "content.descriptiveNonRepeating.online_media.media[0].content + &max=2400",
+   "key_env": "SI_API_KEY",
+   "key_required": false,
+   "key_url": "https://api.data.gov/signup/",
+   "rate_limit": "DEMO_KEY ~30/hr, 50/day per IP; own key 1000/hr",
+   "fallback": "DEMO_KEY",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "met",
+   "name": "The Metropolitan Museum of Art",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://collectionapi.metmuseum.org",
+   "search_url": "https://collectionapi.metmuseum.org/public/collection/v1.1/search?q={q}&hasImages=true&isPublicDomain=true&limit={n}",
+   "license_filter": "isPublicDomain=true (CC0)",
+   "media_url": "GET /public/collection/v1/objects/{id} -> primaryImage",
+   "key_env": null,
+   "rate_limit": "80 req/s max",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download",
+   "notes": "v1 /search retired (HTTP 410)"
+  },
+  {
+   "id": "rijks",
+   "name": "Rijksmuseum",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://data.rijksmuseum.nl",
+   "search_url": "https://data.rijksmuseum.nl/search/collection?title={q}&imageAvailable=true (Accept: application/ld+json)",
+   "license_filter": "open data (CC0/PD)",
+   "media_url": "object -> shows[0] -> digitally_shown_by[0] -> access_point[0] (IIIF) + /full/2400,/0/default.jpg",
+   "key_env": null,
+   "rate_limit": "modest",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "nga",
+   "name": "National Gallery of Art",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://github.com/NationalGalleryOfArt/opendata",
+   "search_url": "download data/published_images.csv (cached) and filter assistivetext",
+   "license_filter": "openaccess==1",
+   "media_url": "iiifurl + /full/!2400,2400/0/default.jpg",
+   "key_env": null,
+   "rate_limit": "one ~100 MB CSV download",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "nypl",
+   "name": "New York Public Library (PD items)",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://github.com/NYPL-publicdomain/data-and-utilities",
+   "search_url": "download items/pd_items_1.csv (cached) and filter Title/Subject/Description",
+   "license_filter": "whole CSV is public domain",
+   "media_url": "https://images.nypl.org/index.php?id={imageID}&t=g (https only)",
+   "key_env": null,
+   "rate_limit": "one CSV download",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download",
+   "notes": "official API (api.repo.nypl.org) needs a token; site is bot-walled"
+  },
+  {
+   "id": "aic",
+   "name": "Art Institute of Chicago",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.artic.edu",
+   "search_url": "https://api.artic.edu/api/v1/artworks/search?q={q}&query[term][is_public_domain]=true&fields=id,title,image_id,artist_title&limit={n}",
+   "license_filter": "is_public_domain=true (CC0)",
+   "media_url": "https://www.artic.edu/iiif/2/{image_id}/full/1686,/0/default.jpg",
+   "key_env": null,
+   "rate_limit": "60 req/min; send AIC-User-Agent header",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "cma",
+   "name": "Cleveland Museum of Art",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://openaccess-api.clevelandart.org",
+   "search_url": "https://openaccess-api.clevelandart.org/api/artworks/?q={q}&cc0=1&has_image=1&limit={n}",
+   "license_filter": "cc0=1",
+   "media_url": "data[].images.print.url (or .web / .full)",
+   "key_env": null,
+   "rate_limit": "generous",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "wellcome",
+   "name": "Wellcome Collection",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.wellcomecollection.org",
+   "search_url": "https://api.wellcomecollection.org/catalogue/v2/images?query={q}&locations.license=pdm,cc-0,cc-by&pageSize={n}",
+   "license_filter": "locations.license=pdm,cc-0 (add cc-by and credit)",
+   "media_url": "locations[0].url (IIIF info.json) -> replace info.json with full/2400,/0/default.jpg",
+   "key_env": null,
+   "rate_limit": "generous",
+   "fallback": "-",
+   "attribution": "required for cc-by ('Wellcome Collection, CC BY 4.0')",
+   "verified": "2026-12-14 live search + download",
+   "notes": "medicine, science, curiosities - check kid-safety"
+  },
+  {
+   "id": "getty",
+   "name": "J. Paul Getty Museum (Open Content)",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://data.getty.edu/museum/collection",
+   "search_url": "POST https://data.getty.edu/museum/collection/sparql  (rdfs:label CONTAINS '{q}')",
+   "license_filter": "objects with a representation image are Open Content",
+   "media_url": "object JSON representation[0].id (IIIF) -> /full/!2400,2400/0/default.jpg",
+   "key_env": null,
+   "rate_limit": "SPARQL CONTAINS is slow (5-40 s)",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "mia",
+   "name": "Minneapolis Institute of Art",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://search.artsmia.org",
+   "search_url": "https://search.artsmia.org/{q} public_access:1 image:valid rights_type:\"Public Domain\"?size={n}",
+   "license_filter": "rights_type:\"Public Domain\"",
+   "media_url": "https://1.api.artsmia.org/{id}.jpg (~800 px)",
+   "key_env": null,
+   "rate_limit": "modest",
+   "fallback": "-",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "2026-12-14 live search + download",
+   "notes": "small images - use for quick cuts / grain looks"
+  },
+  {
+   "id": "eso",
+   "name": "European Southern Observatory",
+   "media_types": [
+    "image",
+    "video"
+   ],
+   "base_url": "https://www.eso.org/public",
+   "search_url": "https://www.eso.org/public/images/?search={q} (HTML; parse id: '...', title: '...')",
+   "license_filter": "all CC BY 4.0",
+   "media_url": "https://cdn.eso.org/images/large/{id}.jpg ; videos https://cdn.eso.org/videos/medium_podcast/{id}.mp4",
+   "key_env": null,
+   "rate_limit": "modest; send a browser User-Agent",
+   "fallback": "-",
+   "attribution": "REQUIRED: 'Credit: ESO' (or credit line on page), CC BY 4.0",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "esawebb",
+   "name": "ESA/Webb",
+   "media_types": [
+    "image",
+    "video"
+   ],
+   "base_url": "https://esawebb.org",
+   "search_url": "https://esawebb.org/images/?search={q} (HTML, same CMS as ESO)",
+   "license_filter": "CC BY 4.0",
+   "media_url": "https://cdn.esawebb.org/archives/images/large/{id}.jpg ; videos .../archives/videos/medium_podcast/{id}.mp4",
+   "key_env": null,
+   "rate_limit": "modest; browser User-Agent",
+   "fallback": "NASA images (Webb imagery also PD there)",
+   "attribution": "REQUIRED: credit line from page (e.g. 'ESA/Webb, NASA & CSA, ...'), CC BY 4.0",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "esahubble",
+   "name": "ESA/Hubble",
+   "media_types": [
+    "image",
+    "video"
+   ],
+   "base_url": "https://esahubble.org",
+   "search_url": "https://esahubble.org/images/?search={q} (HTML, same CMS as ESO)",
+   "license_filter": "CC BY 4.0",
+   "media_url": "https://cdn.esahubble.org/archives/images/large/{id}.jpg ; videos .../archives/videos/medium_podcast/{id}.mp4",
+   "key_env": null,
+   "rate_limit": "Cloudflare may challenge non-browser clients (seen intermittently)",
+   "fallback": "NASA images (Hubble imagery PD there)",
+   "attribution": "REQUIRED: 'ESA/Hubble & NASA' + credit line, CC BY 4.0",
+   "verified": "2026-12-14 live search + download"
+  },
+  {
+   "id": "pexels",
+   "name": "Pexels",
+   "media_types": [
+    "video",
+    "image"
+   ],
+   "base_url": "https://api.pexels.com",
+   "search_url": "https://api.pexels.com/videos/search?query={q}&per_page={n}  (header Authorization: {key})",
+   "license_filter": "all Pexels License (free use, no attribution; not CC)",
+   "media_url": "videos[].video_files[] (pick mp4 <=1080p) ; photos[].src.original",
+   "key_env": "PEXELS_API_KEY",
+   "key_required": true,
+   "key_url": "https://www.pexels.com/api/",
+   "rate_limit": "200/hr, 20k/month",
+   "fallback": "openverse_images / commons",
+   "attribution": "not required (appreciated)",
+   "verified": "key-required: verified 401 without key; with-key path follows official docs (untested here)"
+  },
+  {
+   "id": "pixabay",
+   "name": "Pixabay (images + video)",
+   "media_types": [
+    "video",
+    "image"
+   ],
+   "base_url": "https://pixabay.com/api",
+   "search_url": "https://pixabay.com/api/videos/?key={key}&q={q}&per_page={n}&safesearch=true",
+   "license_filter": "all Pixabay Content License (free, no attribution)",
+   "media_url": "hits[].videos.large.url ; hits[].largeImageURL",
+   "key_env": "PIXABAY_API_KEY",
+   "key_required": true,
+   "key_url": "https://pixabay.com/api/docs/",
+   "rate_limit": "100 req/60 s; cache results 24 h",
+   "fallback": "openverse_images / commons",
+   "attribution": "not required",
+   "verified": "key-required: verified 400 without key; with-key path follows official docs (untested here)",
+   "notes": "Pixabay Music has no API - download manually from pixabay.com/music if wanted"
+  },
+  {
+   "id": "freesound",
+   "name": "Freesound",
+   "media_types": [
+    "audio"
+   ],
+   "base_url": "https://freesound.org/apiv2",
+   "search_url": "https://freesound.org/apiv2/search/text/?query={q}&token={key}&filter=license:(\"Creative Commons 0\" OR \"Attribution\")&fields=id,name,url,license,username,duration,previews",
+   "license_filter": "CC0 or Attribution (skip NC)",
+   "media_url": "previews['preview-hq-mp3'] (originals need OAuth2)",
+   "key_env": "FREESOUND_API_KEY",
+   "key_required": true,
+   "key_url": "https://freesound.org/apiv2/apply/",
+   "rate_limit": "60/min, 2000/day",
+   "fallback": "openverse_audio (indexes Freesound, no key)",
+   "attribution": "required for CC BY",
+   "verified": "key-required: verified 401 without key; with-key path follows official docs (untested here)"
+  },
+  {
+   "id": "dvids",
+   "name": "DVIDS (US military media)",
+   "media_types": [
+    "video",
+    "image",
+    "audio"
+   ],
+   "base_url": "https://api.dvidshub.net",
+   "search_url": "https://api.dvidshub.net/search?api_key={key}&q={q}&type[]=video&max_results={n}",
+   "license_filter": "US gov work (PD); avoid combat imagery for kid-safe",
+   "media_url": "GET /asset?api_key={key}&id={id} -> files[].src (video) / image",
+   "key_env": "DVIDS_API_KEY",
+   "key_required": true,
+   "key_url": "https://api.dvidshub.net/ (register)",
+   "rate_limit": "per key",
+   "fallback": "nasa / ia (FedFlix)",
+   "attribution": "credit photographer/unit as courtesy",
+   "verified": "key-required: verified 'No API key' without key; with-key path follows official docs (untested here)"
+  },
+  {
+   "id": "flickr_commons",
+   "name": "Flickr Commons",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.flickr.com/services/rest",
+   "search_url": "flickr.photos.search&api_key={key}&text={q}&is_commons=true&extras=url_l,url_o,owner_name,license",
+   "license_filter": "is_commons=true (no known copyright restrictions)",
+   "media_url": "url_o or url_l",
+   "key_env": "FLICKR_API_KEY",
+   "key_required": true,
+   "key_url": "https://www.flickr.com/services/apps/create/",
+   "rate_limit": "3600/hr",
+   "fallback": "openverse_images (indexes Flickr; filter license=pdm) ; public tag feed photos_public.gne is NOT license-filtered",
+   "attribution": "courtesy credit to the institution",
+   "verified": "key-required: verified error 100 without key; with-key path follows official docs (untested here)",
+   "notes": "includes Biodiversity Heritage Library, NOAA, LoC, many museums"
+  },
+  {
+   "id": "harvard",
+   "name": "Harvard Art Museums",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.harvardartmuseums.org",
+   "search_url": "https://api.harvardartmuseums.org/object?apikey={key}&q={q}&hasimage=1&size={n}",
+   "license_filter": "imagepermissionlevel=0 only; terms are restrictive (check page; often non-commercial)",
+   "media_url": "records[].primaryimageurl",
+   "key_env": "HARVARD_API_KEY",
+   "key_required": true,
+   "key_url": "https://harvardartmuseums.org/collections/api",
+   "rate_limit": "2500/day",
+   "fallback": "met / aic / cma / nga",
+   "attribution": "required: 'Harvard Art Museums'",
+   "verified": "key-required: verified 401 without key; with-key path follows official docs (untested here)"
+  },
+  {
+   "id": "dpla",
+   "name": "Digital Public Library of America",
+   "media_types": [
+    "image",
+    "video",
+    "audio"
+   ],
+   "base_url": "https://api.dp.la/v2",
+   "search_url": "https://api.dp.la/v2/items?api_key={key}&q={q}&rights=NoC-US OR publicdomain&page_size={n}",
+   "license_filter": "rights = rightsstatements NoC-US / CC publicdomain",
+   "media_url": "docs[].object (thumbnail) ; full file at isShownAt",
+   "key_env": "DPLA_API_KEY",
+   "key_required": true,
+   "key_url": "https://pro.dp.la/developers/api-codex (POST /v2/api_key/{email})",
+   "rate_limit": "generous",
+   "fallback": "loc / ia / commons",
+   "attribution": "per item",
+   "verified": "key-required: verified invalid_api_key without key; with-key path follows official docs (untested here)"
+  },
+  {
+   "id": "trove",
+   "name": "Trove (National Library of Australia)",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.trove.nla.gov.au/v3",
+   "search_url": "https://api.trove.nla.gov.au/v3/result?key={key}&category=image&q={q}&l-availability=y/f&include=links",
+   "license_filter": "l-availability=y/f (free online); then check rights per item",
+   "media_url": "identifier[] linktype=thumbnail / viewcopy",
+   "key_env": "TROVE_API_KEY",
+   "key_required": true,
+   "key_url": "https://trove.nla.gov.au/about/create-something/using-api",
+   "rate_limit": "per key",
+   "fallback": "europeana / commons",
+   "attribution": "per item",
+   "verified": "key-required: verified 'No API key' without key; with-key path follows official docs (untested here)"
+  },
+  {
+   "id": "nara",
+   "name": "US National Archives Catalog",
+   "media_types": [
+    "video",
+    "image",
+    "audio"
+   ],
+   "base_url": "https://catalog.archives.gov/api/v2",
+   "search_url": "https://catalog.archives.gov/api/v2/records/search?q={q}&typeOfMaterials=Moving Images&availableOnline=true (header x-api-key: {key})",
+   "license_filter": "read record.useRestriction (most US gov records unrestricted)",
+   "media_url": "record.digitalObjects[].objectUrl",
+   "key_env": "NARA_API_KEY",
+   "key_required": true,
+   "key_url": "email Catalog_API@nara.gov for a key",
+   "rate_limit": "per key",
+   "fallback": "pfa (NARA films, no key) / ia FedFlix",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "verified": "key-required: keyless request gets the web app, not JSON; with-key path follows official docs (untested here)"
+  },
+  {
+   "id": "smk",
+   "name": "SMK - National Gallery of Denmark",
+   "media_types": [
+    "image"
+   ],
+   "base_url": "https://api.smk.dk/api/v1",
+   "search_url": "https://api.smk.dk/api/v1/art/search/?keys={q}&filters=[public_domain:true],[has_image:true]&rows={n}",
+   "license_filter": "public_domain:true",
+   "media_url": "items[].image_native",
+   "key_env": null,
+   "rate_limit": "?",
+   "fallback": "rijks / met / commons",
+   "attribution": "not required (public domain / CC0); credit the archive as courtesy",
+   "enabled": false,
+   "verified": "NOT verified: api.smk.dk timed out from the test box on 2026-12-14 (disabled by default; try --sources smk)"
+  }
+ ]
+}

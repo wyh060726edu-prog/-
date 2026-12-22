@@ -14,6 +14,13 @@ link "$LIB/3dviz-pro-max/skills/3dviz-pro-max" 3dviz-pro-max
 link "$LIB/claude-animated-shorts" cartoon-3d-short
 link "$LIB/weilanx-claude-videos/.claude/skills/weilanx-creator-pixel-video" weilanx-pixel-video
 link "$LIB/weilanx-claude-videos/.claude/skills/weilanx-creator-distill-video" weilanx-distill-video
+# 2026-12-22 新增：真实历史影像、老照片 2.5D、音效设计、发布前合规审核
+link "$LIB/archive-peek" archive-peek
+link "$LIB/photo-25d" photo-25d
+link "$LIB/archive-filmmaker" archive-filmmaker
+link "$LIB/soundexpert" soundexpert
+link "$LIB/self-media-compliance-review" self-media-compliance-review
+# archival-short-films（35 个来源的检索脚本）、shipai-changpian（实拍纪录片工艺笔记）只当参考读，不装成 skill，免得抢触发。
 # blender-skills 有 94 个，需要先装 Blender，默认不装；要用时手动链接：
 #   ln -sfn "$LIB/blender-skills/.claude/skills/<名字>" "$DEST/<名字>"
 # noxe-pixel-engine、iso-cities、Three-geo-play 是代码库不是 skill，直接按各自 README 用。

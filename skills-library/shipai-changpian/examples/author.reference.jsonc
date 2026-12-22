@@ -1,0 +1,114 @@
+// author.json 全组件参考(带注释的 JSONC, 供阅读和抄骨架; 机器用的请看 build-author.mjs 产出的 author.json)
+// 组件语义详见 SKILL.md §1 / §1.5 / §2.7 / §2.8; 所有示例数字均为虚构。
+{
+  "account": "demo",
+  "theme": "gold",                      // gold 调查皮: 深色电影调 + 荧光绿 accent
+
+  "shotlist": {
+    "title": "示例片名",
+    "topic": "一句话选题",
+    "vcDock": true,                     // 竖屏 dock 版(默认成片形态, §1.6): 1080×1920 + 中置 16:9 满宽框
+    "bedCut": true,                     // 镜内切分(§2.6): 整镜按素材条数切 3-7s 段, 切点吸附句读
+    "sfx": true,                        // 信息事件音效(§2.6): whoosh/tick/ping/stamp/impact-soft
+    "punchSfx": false,                  // 花字层音效默认关(§2.8 C): 要才显式写 true
+    "paperTex": true,                   // 皱纸纹理罩全片(§2.8, 可选)
+    "punchHold": 1.7,                   // 砸点大字停留秒数(§2.7, 可选)
+    "headline": "两行大钩子标题\n*绿块词*",  // dock 顶带标题: *词*=荧光绿块, ≤12 字/行
+    "book": "栏目名",                    // kicker(横屏版用; dock 版不渲染)
+    "steps": ["开场", "第一站", "第二站", "收口"],  // 顶部步进条, 每项 ≤4-5 字
+    "voice": "<TTS 音色 id>",
+    "source": "资料来源: XX报道/XX公告",
+    "disclaimer": "内容依据公开资料整理, 不构成投资建议",
+    "followAt": "end"
+  },
+
+  "scenes": [
+    // ── clean: 纯净实拍镜(开场/转场/收口) + stack 堆叠花字(§2.8, 默认花字形态) ──
+    {
+      "id": "s01", "step": 1,
+      "narration": "(由 verbatim-loader 从逐字稿注入, 不许手写)",
+      "visual": {
+        "type": "clean",
+        "cue": "中文短句", "en": "ENGLISH TAG",
+        "stack": [                       // 一组 = 一句旁白; 旧块降灰影留在原位, 常态挂 2-3 层
+          ["第一句的词"],
+          ["第二句", "*金色重音*"],       // "词"=白 / "*词*"=金 / "!词!"=红(红字配白描边)
+          ["第三句", "!红色重音!"]
+        ],
+        "footage_url": ["/abs/path/vsrc/a.mp4", "/abs/path/vsrc/b.mp4"]  // ⚠️必须数组; 每镜 5-6 条
+      }
+    },
+
+    // ── punch: 砸点大字(§2.7, 只在需要一记重锤时用; 反差句用对撞写法) ──
+    {
+      "id": "s02", "step": 1, "narration": "…",
+      "visual": {
+        "type": "clean",
+        "punch": ["主体名", "*关键数字*", "特斯拉的车｜*比亚迪的电池*"],  // 竖线=对撞砸点, 只给反差句
+        "dense": true,                   // 画面密集档(0.9-2.4s 一切), 要 8-10 条底轨
+        "footage_url": ["…8-10 条…"]
+      }
+    },
+
+    // ── keyword: 大字镜(数字炸点/金句主力) ──
+    { "id": "s03", "step": 2, "narration": "…",
+      "visual": { "type": "keyword", "heading": "每行六七字\n*重音绿块*", "en": "EN TAG", "footage_url": ["…"] } },
+
+    // ── evidence: 证物卡(§1.5 A) —— 只挂 ≥8s 的镜; 红框圈的必须是原话 ──
+    {
+      "id": "s04", "step": 2, "narration": "(≥38 字, 保证镜长 ≥8s)",
+      "visual": {
+        "type": "evidence",
+        "src": "assets/evidence/notice.png", "ar": 1.44,
+        "cardTitle": "监管通知原文",
+        "sourceTag": "XX监管局 · 2026-01-01",       // 来源角标不许省
+        "hl": { "x": 0.08, "y": 0.42, "w": 0.84, "h": 0.07 },  // 红框(占图宽高比例)
+        "zoom": 1.0,                     // 整行引用(w>0.6)必须 1.0 纯竖向扫描; 窄框才配高倍
+        "footage_url": ["…照常垫底…"]
+      }
+    },
+
+    // ── chart: 数据动效卡(§1.5 B), 三模式 —— 同样只挂 ≥8s 的镜 ──
+    {
+      "id": "s05", "step": 3, "narration": "(≥38 字)",
+      "visual": {
+        "type": "chart", "mode": "bars",  // bars=两段换算柱图 / slice=账本条 / line=滑坡折线
+        "cardTitle": "同一组数字换个算法",
+        "phases": [
+          { "label": "每100克", "note": "包装标注口径", "bars": [ { "tag": "主角", "val": 600, "disp": "600mg" }, { "tag": "参照", "val": 104, "disp": "104mg" } ] },
+          { "label": "每一份",  "note": "实际食用口径", "bars": [ { "tag": "主角", "val": 120, "disp": "120mg" }, { "tag": "参照", "val": 312, "disp": "312mg" } ] }
+        ],
+        "footage_url": ["…"]
+      }
+    },
+    // line 模式要点: points 只用真实数据点不编中间值; drop 必须是标签字符串(如 "-11.9个百分点"), 写 true 会渲出字面量「true」
+
+    // ── compare / flow / tags: 结构卡(6.5s 即可跑完) ──
+    { "id": "s06", "step": 3, "narration": "…",
+      "visual": { "type": "compare", "cardTitle": "两本账", "left": { "tag": "A", "head": "…", "sub": "…" }, "right": { "tag": "B", "head": "…", "sub": "…" }, "merge": { "head": "…", "sub": "…" }, "footage_url": ["…"] } },
+    { "id": "s07", "step": 4, "narration": "…",
+      "visual": { "type": "flow", "cardTitle": "循环", "steps": [ { "head": "…", "sub": "…" }, { "head": "…", "sub": "…" } ], "footage_url": ["…"] } },
+    { "id": "s08", "step": 4, "narration": "…",
+      "visual": { "type": "tags", "heading": "清单", "items": [ { "head": "…", "sub": "…" }, { "head": "…", "sub": "…", "warn": true } ], "footage_url": ["…"] } },
+
+    // ── 小节停顿卡(§2.7 E): 静音定时镜, 不烧 TTS、不配素材; 全片 4-6 张封顶 ──
+    { "id": "beat1", "step": 4, "narration": "", "duration": 1.2,
+      "visual": { "type": "clean", "source": "none", "blackout": true, "punch": ["转折来了"] } },
+
+    // ── AI 示意镜(§1.5 C): 每片 ≤1-2 段, 必打角标 ──
+    { "id": "s09", "step": 4, "narration": "…",
+      "visual": { "type": "clean", "aiNote": true, "aiNoteDur": 8.5, "footage_url": ["/abs/path/vsrc/ai-recon.mp4", "…后接实拍…"] } }
+
+    // 任意镜可叠贴纸: "props": [{ "kind": "img", "src": "assets/img/clue.png", "x": 1400, "y": 200, "w": 380, "rot": -4, "at": 1.2 }]
+  ],
+
+  "publish": {
+    "collection": "合集名",
+    "short_title": "短标题(6-16字, 必须含主体名)",
+    "description": "简介 ≤600 字, 末尾给评论区钩子",
+    "description_kuaishou": "快手版 ≤100 字: 一句钩子+最狠数字+\"公开报道整理\"+3个#标签",
+    "pinned_comment": "置顶评论: 兑现片尾承诺的清单/口诀"
+  },
+
+  "_note": "本条的合规要点写这里(惯例)"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Archive Filmmaker"
+  short_description: "Make films of any kind from real archive footage and sound"
+  default_prompt: "Use $archive-filmmaker to find something in the archives that surprises you, and make a short film out of it."
