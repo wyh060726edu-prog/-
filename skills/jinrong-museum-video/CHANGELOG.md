@@ -1,5 +1,8 @@
 # 更新记录
 
+## 2026-12-22（第二次）
+- 素材规则：真实录像先用 archive-peek，照片用 archive-filmmaker + photo-25d，交付前过 self-media-compliance-review（都在 skills-library/）。
+
 ## 2026-12-22（学高播放量人物志）
 - 新增第 4J 节：逐帧看 7 支高播放人物志（抽象历史人物志、小Lin竖着说、主角档案等）后的开头、台词、结尾、封面做法和不学的部分。
 - 第 4D 节「纳指/沪指片补充的手法」改成一行指针，细节在 references/stock-beat-video/拆解笔记_纳指沪指.md（正文接近 48 KB 上限）。

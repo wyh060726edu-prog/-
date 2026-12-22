@@ -28,6 +28,22 @@ bash skills-library/fetch-full.sh diorama   # 要完整示例媒体时，克隆�
 | 23 | `claude-animated-shorts/` | [mromidev/claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) | 55–70 秒竖屏「2D 角色在 3D 世界里」短片：墨线、彩绘小镇、景深、滑动镜头；附 20 支参考片测出来的风格手册 | 馆长在立体街景里走；它的 QA 规则（静止超过 12 帧会像卡住，每个停留都要慢推镜）值得照用 | 要 `@remotion/three`；完整版 public/ 约 1.3GB，参考帧已去掉 |
 | 24 | `blender-skills/` | [arjun988/blender-skills](https://github.com/arjun988/blender-skills) | 94 个 Blender 专项 skill（建模、灯光、渲染、HD-2D、像素、霓虹复古未来等风格） | 效果最真实的路线 | 要 Blender：`pip install bpy`（Blender 的 Python 版，约几百 MB，pypi 和 download.blender.org 实测能连）；渲染慢；`install.sh` 默认不装，要用再手动链接 |
 
+## 2026-12-22 新增（真实影像、声音、合规）
+
+用户要求 Claude 自己找好用的 skill 装上。从 GitHub 找了 14 个候选，读过代码后留下 5 个，另外自己写了 2 个小工具。
+
+| 目录 | 来源 | 是什么 | 什么时候用 | 坑 |
+|---|---|---|---|---|
+| `archive-peek/` | 自写 | 互联网档案馆：搜片、远程看带时间的目录图、远程剪几秒，自动写出处 | **人物志、历史片找真实录像的第一步** | 许可要核实；PeriscopeFilm 有水印不能用 |
+| `photo-25d/` | 自写（模型 Depth Anything V2 Small，Apache-2.0） | 一张老照片变成有前后层次的 60fps 推镜 | 只有照片、没有录像的人物和场景 | 先跑 `setup.sh`；强度别超过 2 |
+| `archive-filmmaker/` | [Riley-Coyote](https://github.com/Riley-Coyote/archive-filmmaker) | 17 个开放馆藏的检索、许可登记、片尾署名清单 | 要照片、多馆藏一起搜、要核对署名 | 首次剪辑前跑 `afm.py setup`；只借检索和许可，剪辑仍用我们的 Remotion |
+| `archival-short-films/`（参考） | [nicholaspatten](https://github.com/nicholaspatten/archival-short-films) | 35 个来源的一条命令检索 `scripts/search_sources.py`，外加配乐底噪检查、按拍剪歌 | 上一个搜不到时换它；老录音先跑 `noise_check.sh` | 别把 nypl、nga 放进来源，会先下很大的表 |
+| `soundexpert/` | [atomcut](https://github.com/atomcut/soundexpert) | 音效设计方法 + 30 种物理合成音效（冲床、门锁、脚步、引擎、火、风、键盘）+ 响度测量 | 每支片配音效；真实声音代替通用「嗖」「叮」 | 我们的规则优先：同一秒最多 1 个音效 |
+| `self-media-compliance-review/` | [JuneYaooo](https://github.com/JuneYaooo/self-media-compliance-review) | 发布前逐项查抖音违规风险（画面、台词、封面、标题、评论） | **每支交付前过一遍，尤其财经和在世人物** | 不是平台官方结论；抖音规则核对日期是 2026-06-19；自带案例多是小红书的，搜「投资」在抖音部分没有命中，所以财经边界仍以项目记忆里的红线为准 |
+| `shipai-changpian/`（参考） | [trustfuture](https://github.com/trustfuture/shipai-changpian) | 实拍底轨纪录片工艺：证物卡、砸开场、镜内切分、素材配比和踩坑 | 人物志、财经调查类排分镜前读 | 只有文档，作者的脚本没开源 |
+
+没装的和原因：news-documentary-video-skill（许可不许商用）；oil-cover（做封面要付费生图接口）；zhaozhao-video-effects（给真人出镜口播加特效，我们不露脸）；huashu-motion、motion-skills、motion-design-skill、photo-depth、antiaiclips、footage-scout（和已有的重复，或被上面几个覆盖）。
+
 ## 共同的教训（从这些库读出来的）
 - **先找真实参考，再用代码还原**（codixel、diorama 都这么说）：地标、店铺别凭空画。
 - **给每个元素预留整块空间并全程查碰撞**（diorama）：这是治重叠的办法，渲染后照旧逐帧抽查。
