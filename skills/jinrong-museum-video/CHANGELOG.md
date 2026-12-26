@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-23（雷曼最后48小时）
+- 新增第 4K 节：倒计时叙事、灯窗大楼、真实原声段样式、台词出处逐条核对。
+- references/动效手法库.md 新增 T01–T10（灯窗当屏幕、楼层当刻度、照片化灯窗、电视墙放低清影像等）。
+
 ## 2026-12-22（第二次）
 - 素材规则：真实录像先用 archive-peek，照片用 archive-filmmaker + photo-25d，交付前过 self-media-compliance-review（都在 skills-library/）。
 
