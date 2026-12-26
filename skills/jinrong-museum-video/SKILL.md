@@ -17,7 +17,7 @@ description: "金融博物馆抖音金融科普视频制作流程：选题、脚
 - 动效手法库（2026-11-16 学 62 条样片）：视频制作学习/动效手法库.md，分镜选手法先查它的第 2 节「场景→手法对照表」，要点见本文件第 4B 节。
 - 素材库：素材库/素材库说明.md（8 个精细像素舞台、道具、音效、曲库总览、Stage/Caption/UI 组件、流畅版时间轴脚本），能复用先复用。
 - 更早的参考片学习：参考视频风格指南.md 第 8 节（牛顿巴菲特）、第 9 节（芒格宝典，含 9.10 交付检查、9.12 台词改写）、第 10 节（普通人赢天才，连贯五条线）。
-- 这些文件不在时：`GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/njrhts2kvv-star/fredtalk`，读 skills/fred-remotion-output 的 DESIGN.md、references/motion-craft.md、paired-examples.md、episode-assembly.md；组件源码在 library/catalog.json + components/projects/。至少按本文件第 4A 节执行。
+- 这些文件不在时：`GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/njrhts2kvv-star/fredtalk`；组件源码在 library/catalog.json。至少按本文件第 4A 节执行。
 - 新容器：npm install；pip install sherpa-onnx soundfile librosa；下 sense-voice 模型；Remotion 浏览器 /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell；音效在 engine/public/sfx。
 
 ## 1. 选题与系列
@@ -59,7 +59,7 @@ description: "金融博物馆抖音金融科普视频制作流程：选题、脚
 - 台词写法：英文缩写写成中文或拆开（APEC → 亚太经合组织，或「A-P-E-C」），不然会念糊；多音字拿不准写拼音提示。
 - 英文发音（2026-11-23）：别把 Claude、Anthropic 这类英文名写成「克劳德」式谐音让模型念，中文腔很重；能换中文说法就换，公司名、人名、工具名只上屏不念；实在要念就写英文原词，生成后用 ASR 回听。
 - 生成后：SenseVoice 回听转写逐句比对台词，漏字、错字、念糊的句子用 --only 重做；语气柔和不激情；铺垫段 1.1–1.25 倍速，高潮和结尾 1.0。
-- 在哪跑（2026-11-20 用户定）：默认云端后台跑（启动脚本已预装，生成时同时做画面，不耽误交付）；用户 Mac 本地只作备用（本地每期约省 15 分钟，但要用户多跑命令）。本地用法：用户一次性在终端粘贴 `curl -fsSL https://raw.githubusercontent.com/wyh060726edu-prog/-/main/skills/jinrong-museum-video/tools/install_mac.sh | bash` 装好；之后 Claude 交 `xxx_配音稿.txt`，用户下载到「下载」文件夹，终端输入 `peiyin`，把桌面「配音输出」里的 zip 发回来，Claude 解压后直接用 voice.wav + voice.json。参考音 ref_*.wav（加同名 .txt 写原话）放「下载」里，peiyin 自动换上。用户电脑连不上线程（组织要求受信任设备），Claude 不能远程跑。
+- 在哪跑（2026-11-20 用户定）：默认云端后台跑（启动脚本已预装，生成时同时做画面，不耽误交付）；用户 Mac 本地只作备用（本地每期约省 15 分钟，但要用户多跑命令）。本地用法见 GitHub 仓库 tools/本地配音用法.md。用户电脑连不上线程（组织要求受信任设备），Claude 不能远程跑。
 - 用户已经录好的配音（如 APEC）照用原件，Claude 切句对齐（sherpa-onnx sense-voice）。
 - 不用：F5-TTS、Fish Speech/OpenAudio、Spark-TTS（模型不可商用）；Kokoro 机器味重。
 
@@ -172,10 +172,12 @@ description: "金融博物馆抖音金融科普视频制作流程：选题、脚
 
 ## 4J. 高播放人物志手法（2026-12-22 逐帧看 7 支；笔记 视频制作学习/参考_高播放人物志拆解_2026-12.md，手法库第 12 节 R1–R10）
 - 选题：抖音上正经讲企业家发家史是弱项；商业人物用正在发生的问句，「XX 现在怎么样了」「XX 到底想干嘛」。
+- **讲整个人生（2026-12-22 用户批孙宇晨片）：童年→求学→起步→转折→今天都要有，每个阶段配一处真实影像（毕业照、老新闻、官网旧页、公开录像），标出处，没有授权的在交付时说明；画面不重复；全片跟一个母题。**
 - 开头：前 5 秒三个有出处的反差身份快闪，或「你以为……更离谱的是……」；先讲现在，再倒回早年，不从出生年份讲起。
 - 台词：每句尽量一个事实 + 一个生活比方，画面演那个比方；每 40–60 秒一个自问自答开新段，左上角标签常驻这个问题；每段结束靠回同一句主线；每段至少一处本人原话引语卡（自嘲最好）。
 - 结尾：先认一面再认另一面，语气放慢，留几秒只有音乐和实拍，再接二选一问题。
 - 封面：主角真实大脸 + 名字最大 + 三行四字事实标签。
+- 只有一张低清照片时：点描成一万颗光点，当全片母题反复变形（手法库 G01–G04，梁文锋片）。
 - 不学：搬别人的动画和影视片段、荤段子和贬义外号、虚构演绎、一支塞十来件事（照旧讲透 2–3 个节点）。
 
 ## 4A. 画面编排方法（FredTalk 财经 / 小Lin说 / 教程组件库，2026-11-18）
@@ -229,7 +231,7 @@ description: "金融博物馆抖音金融科普视频制作流程：选题、脚
 
 ## 5. 声音与 bgm
 - 全片 1–3 首不穿插：开头柔和，高潮换一首；人声段 bgm 只压低 14–15 dB（2026-11-26 用户又说配乐要大一点），无旁白和高潮段满音量；同一秒最多 1 个音效；成片 −14 LUFS。
-- 激情段可用 Left Me Alone（Speed Version）– Paperman/TIC（129 BPM，原曲 −7.3 LUFS 先压到 −14，1:16 起爆，1:00–1:16 铺垫；无安静段，不适合长垫人声）。
+- 配乐要丰富、要中国观众爱听，不要土味民歌新编（2026-12-22）。人物志用 Scott Buckley（scottbuckley.com.au，CC BY 4.0，可商用，简介必须署名）：曲子最满处对准全片高点，最后一句说完曲子收尾；画面有琴键之类时，声音和发光用同一份音符。
 - 用户想要抖音热门中文歌但有版权下载不了时：另交一版「无配乐版」，让用户在剪映换热歌。
 - 曲库：bgm/通用/（默认首选）、bgm/ES/（Epidemic Sound，缺曲列曲名请用户下载）。
 - 别用：Windy Hill、Time、Victory、Star Sky、Merry Christmas Mr. Lawrence、Going Up、Monkeys Spinning Monkeys、Summer、Sneaky Snitch、Elektronomia Limitless。要抒情不燃，不要电子抽象风。带人声商业歌可多给一版无歌。

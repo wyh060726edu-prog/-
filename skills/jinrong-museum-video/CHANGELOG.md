@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2026-12-23（梁文锋人物志）
+- 第 4J 节：人物志要讲整个人生，每个阶段配真实影像，画面不重复；低清照片点描成光点当母题。
+- 第 5 节：配乐改用 Scott Buckley 等免费可商用曲子，高点对准全片高点，画面里的琴键和声音用同一份音符。
+- 第 3 节本地配音用法移到 tools/本地配音用法.md，正文只留指针（skill 上限 48 KB）。
+- references/动效手法库.md 新增 G01–G04 光点手法。
+
 ## 2026-12-22（第二次）
 - 素材规则：真实录像先用 archive-peek，照片用 archive-filmmaker + photo-25d，交付前过 self-media-compliance-review（都在 skills-library/）。
 
