@@ -44,6 +44,24 @@ bash skills-library/fetch-full.sh diorama   # 要完整示例媒体时，克隆�
 
 没装的和原因：news-documentary-video-skill（许可不许商用）；oil-cover（做封面要付费生图接口）；zhaozhao-video-effects（给真人出镜口播加特效，我们不露脸）；huashu-motion、motion-skills、motion-design-skill、photo-depth、antiaiclips、footage-scout（和已有的重复，或被上面几个覆盖）。
 
+## 2026-12-26 新增（vibe-motion）
+
+用户点名要 [vibe-motion/dance](https://github.com/vibe-motion/dance)，并要求把同一组织里好用的也装上。看过全部 22 个仓库的简介，克隆其中 12 个来看，把下面标了 skill 的都读过说明并挑脚本试跑。
+上游大多没写开源许可，而本仓库是公开的，所以**不放副本**，由 `vibe-motion/install.sh` 从上游克隆锁定的提交到 `~/.cache/vibe-motion/`（`install.sh` 会自动调用）。
+
+| skill / 位置 | 是什么 | 什么时候用 | 坑 |
+|---|---|---|---|
+| `dance` | 听音乐找重拍、切分、停顿，再按拍子编排 2D、3D、粒子和转场；`scripts/cues.py` 输出每个重音的时间和帧号，`scripts/seams.py` 检查转场前后画面是否对得上 | 股价卡点片、情绪短片、无配音片 | 自带的 Fearless Funk 是有版权的商业歌，**发布别用**，用我们自己的配乐；节拍器估的 BPM 可能翻倍，以重音为准 |
+| `sound` | 搜 Freesound 音效，按下载量和评分排序，直接下载 | 要真实音效时（收银机、开门、翻纸） | 加 `--license cc0`；默认会混进不可商用的。说明里的 `.claude/skills/sound` 要写成 `~/.claude/skills/sound`。别跑 `clash_freesound.py`，那是改作者自己 Mac 代理的 |
+| `colorize` | 黑白变彩色转场：旋焦加动感模糊，彩色从左扫入，照片、视频都行 | 人物志、历史片老影像切到今天 | 先跑 `bash skills-library/vibe-motion/install.sh colorize` 装依赖；不会给真黑白照片「猜颜色」，素材本身要是彩色；颜色查找表取自剪映效果包，上游注明仅供学习研究，商用前先想清楚 |
+| `perspective-illusion` | 压扁成平面插画的街景突然拉开纵深，无缝循环 | 开场 hook、章节过场 | 模板是横版，竖屏要改取景；整段 10 秒全画质，上游说约 30 分钟，先用 `--preview`；要 `npm i three@0.170.0`，并把全局 playwright 链接进 `node_modules`；仿真人物和品牌都是虚构的 |
+| `disney-animation-rules` | 迪士尼 12 条动画原则改写成代码规则 | 动作发僵、没重量时对照改 | 只有文档 |
+| `fisheye-motion` | 手机拍屏幕的质感：鱼眼、摩尔纹、推镜到某句话并划黄 | 新闻截图、公告、聊天记录当证据 | 工程已克隆在 `~/.cache/vibe-motion/fisheye-motion`，复制出来再用；渲染加 `--gl=angle` |
+| `~/.cache/vibe-motion/remotion-code-motion-explainer/assets/shot-library`（MIT） | 63 个可改的 Remotion 镜头：数字滚动、对比、时间线、证据堆叠、玻璃仪表盘 | 排分镜时先翻 `shot-library.json` | 画面偏简单，要按我们的风格重新打磨；没装成 skill |
+| `~/.cache/vibe-motion/skills/` 下 `remotion-3d-ticker`、`remotion-candlestick`、`light-spotlight-render` | 3D 照片滚动墙组件、K 线图做法、聚光灯扫字 | 需要时取用 | 没装成 skill；K 线那份只有文字说明，没有现成代码 |
+
+没装的和原因：live（要另开 Nano Banana 3 账号，照片推镜已有 photo-25d）；auto-motion、create-vibe-motion、create-vibe-motion-3d（作者自己写明可以跳过）；remotion-starter（流程和我们重复）；iphone18pro、hoverslam、threejs-boids、3D-Chladni（单个题材的素材，用到再取，3D-Chladni 的媒体不可商用）；threejs-earth（航线地球，约 60 MB，要用再克隆）；wechat-2d、ruler-progress、claude-typer、pixel2motion、brand-launch-video-star、printed-curtain、remotion-vinyl-player 等（用处窄，或会联网拉别人的工程）。
+
 ## 共同的教训（从这些库读出来的）
 - **先找真实参考，再用代码还原**（codixel、diorama 都这么说）：地标、店铺别凭空画。
 - **给每个元素预留整块空间并全程查碰撞**（diorama）：这是治重叠的办法，渲染后照旧逐帧抽查。

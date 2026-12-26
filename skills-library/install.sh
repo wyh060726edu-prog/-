@@ -24,3 +24,5 @@ link "$LIB/self-media-compliance-review" self-media-compliance-review
 # blender-skills 有 94 个，需要先装 Blender，默认不装；要用时手动链接：
 #   ln -sfn "$LIB/blender-skills/.claude/skills/<名字>" "$DEST/<名字>"
 # noxe-pixel-engine、iso-cities、Three-geo-play 是代码库不是 skill，直接按各自 README 用。
+# 2026-12-26 新增：vibe-motion 的工具，从上游现场克隆；断网时跳过，不影响上面的 skill
+bash "$LIB/vibe-motion/install.sh" || echo "vibe-motion 有工具没装上，稍后重跑 skills-library/vibe-motion/install.sh"
