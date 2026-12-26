@@ -51,7 +51,7 @@ bash skills-library/fetch-full.sh diorama   # 要完整示例媒体时，克隆�
 
 | skill / 位置 | 是什么 | 什么时候用 | 坑 |
 |---|---|---|---|
-| `dance` | 听音乐找重拍、切分、停顿，再按拍子编排 2D、3D、粒子和转场；`scripts/cues.py` 输出每个重音的时间和帧号，`scripts/seams.py` 检查转场前后画面是否对得上 | 股价卡点片、情绪短片、无配音片 | 自带的 Fearless Funk 是有版权的商业歌，**发布别用**，用我们自己的配乐；节拍器估的 BPM 可能翻倍，以重音为准 |
+| `dance` | 听音乐找重拍、切分、停顿，再按拍子编排 2D、3D、粒子和转场；`scripts/cues.py` 输出每个重音的时间和帧号，`scripts/seams.py` 检查转场前后画面是否对得上 | 股价卡点片、情绪短片、无配音片 | 自带的 Fearless Funk 是商业歌，用户 2026-12-26 定可以用（抖音二创），偶尔可能被静音或限流；节拍器估的 BPM 可能翻倍，以重音为准 |
 | `sound` | 搜 Freesound 音效，按下载量和评分排序，直接下载 | 要真实音效时（收银机、开门、翻纸） | 加 `--license cc0`；默认会混进不可商用的。说明里的 `.claude/skills/sound` 要写成 `~/.claude/skills/sound`。别跑 `clash_freesound.py`，那是改作者自己 Mac 代理的 |
 | `colorize` | 黑白变彩色转场：旋焦加动感模糊，彩色从左扫入，照片、视频都行 | 人物志、历史片老影像切到今天 | 先跑 `bash skills-library/vibe-motion/install.sh colorize` 装依赖；不会给真黑白照片「猜颜色」，素材本身要是彩色；颜色查找表取自剪映效果包，上游注明仅供学习研究，商用前先想清楚 |
 | `perspective-illusion` | 压扁成平面插画的街景突然拉开纵深，无缝循环 | 开场 hook、章节过场 | 模板是横版，竖屏要改取景；整段 10 秒全画质，上游说约 30 分钟，先用 `--preview`；要 `npm i three@0.170.0`，并把全局 playwright 链接进 `node_modules`；仿真人物和品牌都是虚构的 |
